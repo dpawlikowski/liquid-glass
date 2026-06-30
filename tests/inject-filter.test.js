@@ -1,27 +1,40 @@
+/**
+ * Tests for inject-filter.js — the core SVG filter management module.
+ *
+ * Constants (DEFAULT_FILTER_ID, SCALE_MIN, SCALE_MAX) are imported from the
+ * library's constants module so tests stay in sync with the source.
+ */
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
+import {
+  DEFAULT_FILTER_ID,
+  SCALE_MIN,
+  SCALE_MAX,
+  FILTER_DEFAULTS,
+} from "../src/core/constants.js";
 
 function setupDOM() {
-  const window = new Window({ url: "http://localhost/" });
-  global.document = window.document;
-  global.window = window;
-  global.SVGFilterElement = window.SVGFilterElement;
+  const win = new Window({ url: "http://localhost/" });
+  global.document         = win.document;
+  global.window           = win;
+  global.SVGFilterElement = win.SVGFilterElement;
   document.body.innerHTML = "";
-  return window;
+  return win;
 }
 
-// Import must happen after DOM is wired; use dynamic import inside each test file.
-// We re-import the module per test group by resetting module cache via separate describe contexts.
+// Each describe block gets a fresh DOM + fresh module import so that the
+// global `document` seen by inject-filter.js is the one set up in beforeEach.
+async function loadModule() {
+  return import(`../src/core/inject-filter.js?t=${Date.now()}`);
+}
 
 describe("injectLiquidGlassFilter", () => {
   let inject, update, motion;
 
   beforeEach(async () => {
     setupDOM();
-    // Re-import every time to get a fresh module state (Node caches ESM but
-    // the DOM globals are replaced, so the functions operate on the new document).
-    const mod = await import(`../src/core/inject-filter.js?t=${Date.now()}`);
+    const mod = await loadModule();
     inject = mod.injectLiquidGlassFilter;
     update = mod.updateLiquidGlassFilter;
     motion = mod.setLiquidGlassMotion;
@@ -37,9 +50,9 @@ describe("injectLiquidGlassFilter", () => {
     assert.equal(host.getAttribute("height"), "0");
   });
 
-  it("creates a filter with the default id", () => {
+  it(`creates a filter with the default id "${DEFAULT_FILTER_ID}"`, () => {
     inject();
-    const filter = document.getElementById("liquid-glass-filter");
+    const filter = document.getElementById(DEFAULT_FILTER_ID);
     assert.ok(filter, "filter element exists");
     assert.equal(filter.tagName.toLowerCase(), "filter");
   });
@@ -50,25 +63,26 @@ describe("injectLiquidGlassFilter", () => {
     assert.equal(result.tagName.toLowerCase(), "filter");
   });
 
-  it("clamps scale to 25 maximum", () => {
+  it(`clamps scale to SCALE_MAX (${SCALE_MAX})`, () => {
     inject({ scale: 999 });
     const disp = document.querySelector("feDisplacementMap");
-    assert.equal(Number(disp.getAttribute("scale")), 25);
+    assert.equal(Number(disp.getAttribute("scale")), SCALE_MAX);
   });
 
-  it("clamps scale to 0 minimum", () => {
+  it(`clamps scale to SCALE_MIN (${SCALE_MIN})`, () => {
     inject({ scale: -10 });
     const disp = document.querySelector("feDisplacementMap");
-    assert.equal(Number(disp.getAttribute("scale")), 0);
+    assert.equal(Number(disp.getAttribute("scale")), SCALE_MIN);
   });
 
   it("respects a custom id", () => {
-    inject({ id: "my-filter" });
-    assert.ok(document.getElementById("my-filter"), "custom id filter exists");
-    assert.equal(document.getElementById("liquid-glass-filter"), null);
+    const CUSTOM_ID = "my-filter";
+    inject({ id: CUSTOM_ID });
+    assert.ok(document.getElementById(CUSTOM_ID), "custom id filter exists");
+    assert.equal(document.getElementById(DEFAULT_FILTER_ID), null);
   });
 
-  it("does not create duplicate SVG hosts on second call", () => {
+  it("does not create duplicate SVG hosts on repeated calls", () => {
     inject();
     inject();
     const hosts = document.querySelectorAll(".liquid-glass-filter-root");
@@ -76,21 +90,32 @@ describe("injectLiquidGlassFilter", () => {
   });
 
   it("applies custom baseFrequency to feTurbulence", () => {
-    inject({ baseFrequency: 0.015 });
+    const freq = 0.015;
+    inject({ baseFrequency: freq });
     const turb = document.querySelector("feTurbulence");
-    assert.equal(Number(turb.getAttribute("baseFrequency")), 0.015);
+    assert.equal(Number(turb.getAttribute("baseFrequency")), freq);
   });
 
-  it("adds <animate> child when animate:true (default)", () => {
+  it("adds <animate> when animate:true (default)", () => {
     inject({ animate: true });
-    const anim = document.querySelector("feTurbulence animate");
-    assert.ok(anim, "animate element present");
+    assert.ok(document.querySelector("feTurbulence animate"), "<animate> present");
   });
 
-  it("skips <animate> child when animate:false", () => {
+  it("omits <animate> when animate:false", () => {
     inject({ animate: false });
-    const anim = document.querySelector("feTurbulence animate");
-    assert.equal(anim, null);
+    assert.equal(document.querySelector("feTurbulence animate"), null);
+  });
+
+  it(`uses FILTER_DEFAULTS.baseFrequency (${FILTER_DEFAULTS.baseFrequency}) when no option given`, () => {
+    inject();
+    const turb = document.querySelector("feTurbulence");
+    assert.equal(Number(turb.getAttribute("baseFrequency")), FILTER_DEFAULTS.baseFrequency);
+  });
+
+  it(`uses FILTER_DEFAULTS.scale (${FILTER_DEFAULTS.scale}) when no option given`, () => {
+    inject();
+    const disp = document.querySelector("feDisplacementMap");
+    assert.equal(Number(disp.getAttribute("scale")), FILTER_DEFAULTS.scale);
   });
 });
 
@@ -99,40 +124,39 @@ describe("updateLiquidGlassFilter", () => {
 
   beforeEach(async () => {
     setupDOM();
-    const mod = await import(`../src/core/inject-filter.js?t=${Date.now()}`);
+    const mod = await loadModule();
     inject = mod.injectLiquidGlassFilter;
     update = mod.updateLiquidGlassFilter;
   });
 
   it("returns null when filter does not exist", () => {
-    const result = update("nonexistent-filter", {});
-    assert.equal(result, null);
+    assert.equal(update("nonexistent-filter", {}), null);
   });
 
   it("updates displacement scale", () => {
     inject({ scale: 18 });
-    update("liquid-glass-filter", { scale: 10 });
+    update(DEFAULT_FILTER_ID, { scale: 10 });
     const disp = document.querySelector("feDisplacementMap");
     assert.equal(Number(disp.getAttribute("scale")), 10);
   });
 
   it("clamps scale on update", () => {
     inject({ scale: 18 });
-    update("liquid-glass-filter", { scale: 100 });
+    update(DEFAULT_FILTER_ID, { scale: 100 });
     const disp = document.querySelector("feDisplacementMap");
-    assert.equal(Number(disp.getAttribute("scale")), 25);
+    assert.equal(Number(disp.getAttribute("scale")), SCALE_MAX);
   });
 
   it("updates baseFrequency", () => {
     inject({ baseFrequency: 0.008 });
-    update("liquid-glass-filter", { baseFrequency: 0.02 });
+    update(DEFAULT_FILTER_ID, { baseFrequency: 0.02 });
     const turb = document.querySelector("feTurbulence");
     assert.equal(Number(turb.getAttribute("baseFrequency")), 0.02);
   });
 
   it("returns the filter element on success", () => {
     inject();
-    const result = update("liquid-glass-filter", { scale: 12 });
+    const result = update(DEFAULT_FILTER_ID, { scale: 12 });
     assert.ok(result);
     assert.equal(result.tagName.toLowerCase(), "filter");
   });
@@ -143,39 +167,41 @@ describe("setLiquidGlassMotion", () => {
 
   beforeEach(async () => {
     setupDOM();
-    const mod = await import(`../src/core/inject-filter.js?t=${Date.now()}`);
+    const mod = await loadModule();
     inject = mod.injectLiquidGlassFilter;
     motion = mod.setLiquidGlassMotion;
   });
 
   it("returns null when filter does not exist", () => {
-    const result = motion("nonexistent", false);
-    assert.equal(result, null);
+    assert.equal(motion("nonexistent", false), null);
   });
 
-  it("removes animate element when disabled", () => {
+  it("removes <animate> when disabled", () => {
     inject({ animate: true });
-    motion("liquid-glass-filter", false);
+    motion(DEFAULT_FILTER_ID, false);
     assert.equal(document.querySelector("feTurbulence animate"), null);
   });
 
-  it("adds animate element when enabled after being disabled", () => {
+  it("adds <animate> when enabled after being disabled", () => {
     inject({ animate: false });
-    motion("liquid-glass-filter", true);
+    motion(DEFAULT_FILTER_ID, true);
     assert.ok(document.querySelector("feTurbulence animate"));
   });
 
-  it("does not duplicate animate when called enabled twice", () => {
+  it("does not create duplicate <animate> when called enabled twice", () => {
     inject({ animate: true });
-    motion("liquid-glass-filter", true);
+    motion(DEFAULT_FILTER_ID, true);
     const anims = document.querySelectorAll("feTurbulence animate");
     assert.equal(anims.length, 1);
   });
 
-  it("restores baseFrequency default when disabling motion", () => {
-    inject({ animate: true, baseFrequency: 0.008 });
-    motion("liquid-glass-filter", false);
+  it("restores FILTER_DEFAULTS.baseFrequency when disabling motion", () => {
+    inject({ animate: true, baseFrequency: FILTER_DEFAULTS.baseFrequency });
+    motion(DEFAULT_FILTER_ID, false);
     const turb = document.querySelector("feTurbulence");
-    assert.equal(Number(turb.getAttribute("baseFrequency")), 0.008);
+    assert.equal(
+      Number(turb.getAttribute("baseFrequency")),
+      FILTER_DEFAULTS.baseFrequency
+    );
   });
 });

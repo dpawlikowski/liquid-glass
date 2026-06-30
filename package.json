@@ -1,13 +1,15 @@
 {
   "name": "liquid-glass",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pure CSS and SVG liquid glass refraction effect inspired by iOS and visionOS.",
+  "author": "Dominik Pawlikowski",
   "type": "module",
   "types": "./src/index.d.ts",
   "files": [
     "src",
     "docs",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "sideEffects": [
@@ -32,7 +34,11 @@
     "test": "node --test tests/*.test.js"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
     "happy-dom": "^20.10.6",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "styled-components": "^6.4.3",
     "vite": "^5.3.0"
   },
   "peerDependencies": {
@@ -48,7 +54,15 @@
     "glassmorphism",
     "svg-filter",
     "backdrop-filter",
-    "css"
+    "css",
+    "refraction",
+    "chromatic-aberration",
+    "react"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dpawlikowski0/liquid-glass.git"
+  },
+  "homepage": "https://dpawlikowski0.github.io/liquid-glass/"
 }

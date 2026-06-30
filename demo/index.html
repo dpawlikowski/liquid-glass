@@ -3,78 +3,11 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>liquid-glass demo</title>
+    <title>liquid-glass — interactive demo</title>
     <link rel="stylesheet" href="../src/core/liquid-glass.css">
-    <link rel="stylesheet" href="./src/demo.css">
   </head>
   <body>
-    <main class="demo-shell">
-      <section class="scene" aria-label="Liquid glass demo">
-        <div class="scene__grain" aria-hidden="true"></div>
-        <div class="glass-card liquid-glass liquid-glass--vivid" id="glassCard">
-          <span class="liquid-glass__refraction" aria-hidden="true"></span>
-          <div class="liquid-glass__content">
-            <p class="eyebrow">Pure CSS + SVG filter</p>
-            <h1>liquid-glass</h1>
-            <p class="lead">Refraction, chromatic aberration and ripple — no WebGL, no canvas.</p>
-            <div class="metric-row" aria-label="Effect details">
-              <span><strong>0</strong> deps</span>
-              <span><strong>18</strong> scale</span>
-              <span><strong>8px</strong> blur</span>
-            </div>
-          </div>
-        </div>
-
-        <aside class="control-panel liquid-glass liquid-glass--subtle">
-          <span class="liquid-glass__refraction" aria-hidden="true"></span>
-          <div class="liquid-glass__content controls">
-            <div class="control-row">
-              <label for="preset">Preset</label>
-              <select id="preset">
-                <option value="vivid">Vivid</option>
-                <option value="subtle">Subtle</option>
-                <option value="vision">Vision</option>
-              </select>
-            </div>
-            <div class="control-row">
-              <label for="blur">Blur</label>
-              <input id="blur" type="range" min="2" max="22" value="8">
-            </div>
-            <div class="control-row">
-              <label for="scale">Refraction</label>
-              <input id="scale" type="range" min="0" max="25" value="18">
-            </div>
-            <div class="control-row">
-              <label for="saturate">Saturation</label>
-              <input id="saturate" type="range" min="100" max="240" value="180">
-            </div>
-            <label class="toggle-row">
-              <input id="motion" type="checkbox" checked>
-              <span>Motion</span>
-            </label>
-            <label class="toggle-row">
-              <input id="compare" type="checkbox">
-              <span>Compare</span>
-            </label>
-          </div>
-        </aside>
-
-        <div class="comparison" id="comparison" hidden>
-          <div class="comparison__item liquid-glass flat-glass">
-            <div class="liquid-glass__content">
-              <span>Flat glass</span>
-            </div>
-          </div>
-          <div class="comparison__item liquid-glass liquid-glass--vivid">
-            <span class="liquid-glass__refraction" aria-hidden="true"></span>
-            <div class="liquid-glass__content">
-              <span>Liquid glass</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <script type="module" src="./src/main.js"></script>
+    <div id="root"></div>
+    <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>

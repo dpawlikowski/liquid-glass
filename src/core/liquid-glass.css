@@ -1,3 +1,30 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   liquid-glass — core stylesheet
+   ─────────────────────────────────────────────────────────────────────────────
+
+   Z-index layer map (all relative to the .liquid-glass isolation context):
+     -2   .liquid-glass__refraction  — displaced background copy (SVG filter)
+     -1   .liquid-glass::before      — white tint fill (opacity layer)
+      2   .liquid-glass__content     — user content
+      3   .liquid-glass::after       — chromatic edge highlights (mix-blend: screen)
+
+   CSS custom properties — all prefixed --lg- and inherited from the element:
+     --lg-blur            backdrop blur radius
+     --lg-saturate        backdrop saturation boost
+     --lg-opacity         tint fill opacity (how "milky" the glass looks)
+     --lg-radius          corner radius
+     --lg-border-opacity  outer border alpha
+     --lg-tint            RGB triplet (no alpha) for the white/coloured tint
+     --lg-shadow          drop shadow shorthand
+     --lg-edge-red        left chromatic fringe colour
+     --lg-edge-cyan       right chromatic fringe colour
+     --lg-scene-background  the background image painted behind the refraction
+                             layer; set to match the page's scene background so
+                             the displaced copy samples the right content
+     --lg-filter          url() reference to the injected SVG filter
+     --lg-sheen-angle     (animatable) gradient angle for the surface sheen
+   ─────────────────────────────────────────────────────────────────────────── */
+
 @property --lg-sheen-angle {
   syntax: "<angle>";
   inherits: false;
@@ -8,34 +35,43 @@
   --lg-filter: url("#liquid-glass-filter");
 }
 
-.liquid-glass {
-  --lg-blur: 8px;
-  --lg-saturate: 180%;
-  --lg-opacity: 0.58;
-  --lg-radius: 24px;
-  --lg-border-opacity: 0.45;
-  --lg-tint: 255 255 255;
-  --lg-shadow: 0 22px 70px rgb(0 0 0 / 0.24);
-  --lg-edge-red: rgb(255 86 116 / 0.42);
-  --lg-edge-cyan: rgb(54 226 255 / 0.38);
+/* ── Base element ─────────────────────────────────────────────────── */
 
+.liquid-glass {
+  /* Resting values — overridden by preset modifiers or inline style */
+  --lg-blur:           8px;
+  --lg-saturate:       180%;
+  --lg-opacity:        0.58;
+  --lg-radius:         24px;
+  --lg-border-opacity: 0.45;
+  --lg-tint:           255 255 255;
+  --lg-shadow:         0 22px 70px rgb(0 0 0 / 0.24);
+  --lg-edge-red:       rgb(255 86 116 / 0.42);
+  --lg-edge-cyan:      rgb(54 226 255 / 0.38);
+
+  /* `isolation` prevents the ::after mix-blend from bleeding out */
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--lg-radius);
-  background:
-    linear-gradient(
-      var(--lg-sheen-angle),
-      rgb(var(--lg-tint) / 0.38),
-      rgb(var(--lg-tint) / 0.12) 38%,
-      rgb(var(--lg-tint) / 0.2)
-    );
+
+  /* Surface sheen — a subtle gradient that shifts with --lg-sheen-angle */
+  background: linear-gradient(
+    var(--lg-sheen-angle),
+    rgb(var(--lg-tint) / 0.38),
+    rgb(var(--lg-tint) / 0.12) 38%,
+    rgb(var(--lg-tint) / 0.2)
+  );
+
   border: 1px solid rgb(255 255 255 / var(--lg-border-opacity));
   box-shadow: var(--lg-shadow), inset 0 1px 0 rgb(255 255 255 / 0.42);
+
+  /* Backdrop blur + saturation produce the frosted-glass base */
   -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+          backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
 }
 
+/* Shared pseudo-element base */
 .liquid-glass::before,
 .liquid-glass::after {
   position: absolute;
@@ -45,26 +81,39 @@
   border-radius: inherit;
 }
 
+/* z: -1 — white tint that softens the blurred content beneath */
 .liquid-glass::before {
   z-index: -1;
   background: rgb(var(--lg-tint) / var(--lg-opacity));
 }
 
+/* z: 3 — chromatic edge highlights rendered via mix-blend: screen so they
+   brighten the glass without obscuring content */
 .liquid-glass::after {
   z-index: 3;
   box-shadow:
-    inset 1px 0 var(--lg-edge-red),
+    inset  1px 0 var(--lg-edge-red),
     inset -1px 0 var(--lg-edge-cyan),
-    inset 0 1px rgb(255 255 255 / 0.52),
-    inset 0 -18px 32px rgb(255 255 255 / 0.08);
+    inset  0  1px rgb(255 255 255 / 0.52),
+    inset  0 -18px 32px rgb(255 255 255 / 0.08);
   mix-blend-mode: screen;
 }
 
+/* z: 2 — user-provided children sit above the tint, below the highlights */
 .liquid-glass__content {
   position: relative;
   z-index: 2;
 }
 
+/* ── Refraction sprite (z: -2) ────────────────────────────────────── */
+
+/* The refraction layer re-renders the scene background with the SVG
+   displacement filter applied, creating the illusion that the glass is
+   bending the light behind it.  The element is inset by -36px so displaced
+   pixels at the edges don't reveal empty space.
+
+   `background-attachment: fixed` ensures the sample coordinates stay aligned
+   with the page coordinate system even after the glass element is translated. */
 .liquid-glass__refraction {
   position: absolute;
   z-index: -2;
@@ -75,41 +124,57 @@
   background-size: cover;
   filter: var(--lg-filter);
   opacity: 0.72;
-  transform: scale(1.035);
+  transform: scale(1.035); /* counter-shrink caused by the filter's region clipping */
 }
 
+/* ── Simple mode ──────────────────────────────────────────────────── */
+
+/* Applies the displacement filter to the whole element instead of a
+   dedicated refraction sprite.  Lower fidelity — works without knowing the
+   background image — useful for quick integration or non-image backgrounds. */
 .liquid-glass--simple {
   filter: var(--lg-filter);
 }
 
+/* ── Presets ──────────────────────────────────────────────────────── */
+
 .liquid-glass--subtle {
-  --lg-blur: 7px;
-  --lg-saturate: 150%;
-  --lg-opacity: 0.44;
+  --lg-blur:           7px;
+  --lg-saturate:       150%;
+  --lg-opacity:        0.44;
   --lg-border-opacity: 0.32;
 }
 
 .liquid-glass--vivid {
-  --lg-blur: 12px;
-  --lg-saturate: 210%;
-  --lg-opacity: 0.62;
+  --lg-blur:           12px;
+  --lg-saturate:       210%;
+  --lg-opacity:        0.62;
   --lg-border-opacity: 0.56;
 }
 
 .liquid-glass--vision {
-  --lg-blur: 16px;
-  --lg-saturate: 190%;
-  --lg-opacity: 0.5;
-  --lg-radius: 32px;
-  --lg-shadow: 0 30px 90px rgb(0 0 0 / 0.3);
+  --lg-blur:           16px;
+  --lg-saturate:       190%;
+  --lg-opacity:        0.5;
+  --lg-radius:         32px;
+  --lg-shadow:         0 30px 90px rgb(0 0 0 / 0.3);
 }
 
+/* ── Fallback ─────────────────────────────────────────────────────── */
+
+/* When backdrop-filter is unsupported (Firefox <103, some mobile browsers)
+   fall back to a fully opaque tint so text remains readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass {
     background: rgb(var(--lg-tint) / 0.78);
   }
 }
 
+/* ── Reduced motion ───────────────────────────────────────────────── */
+
+/* The filter animation is already gated by `prefers-reduced-motion` in JS
+   (see inject-filter.js).  This rule handles any CSS-side animations attached
+   to glass elements or their descendants — e.g. the sheen gradient rotation. */
 @media (prefers-reduced-motion: reduce) {
   .liquid-glass,
   .liquid-glass *,

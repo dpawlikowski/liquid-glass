@@ -18,14 +18,13 @@ Use `--lg-scene-background` on the element or a parent when you want the refract
 ```js
 import {
   injectLiquidGlassFilter,
+  updateLiquidGlassFilter,
   setLiquidGlassMotion,
-  updateLiquidGlassFilter
+  filterDefaults,
 } from "liquid-glass";
 
-injectLiquidGlassFilter({
-  scale: 18,
-  baseFrequency: 0.008
-});
+// Use filterDefaults instead of hardcoding values like 18 or 0.008.
+injectLiquidGlassFilter({ scale: filterDefaults.scale });
 
 updateLiquidGlassFilter("liquid-glass-filter", { scale: 14 });
 setLiquidGlassMotion("liquid-glass-filter", false);
