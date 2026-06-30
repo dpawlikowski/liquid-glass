@@ -1,0 +1,52 @@
+{
+  "name": "liquid-glass",
+  "version": "0.1.0",
+  "description": "Pure CSS and SVG liquid glass refraction effect inspired by iOS and visionOS.",
+  "type": "module",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./src/core/liquid-glass.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./css": "./src/core/liquid-glass.css",
+    "./filter.svg": "./src/core/liquid-glass.svg",
+    "./react": {
+      "types": "./src/react/LiquidGlass.d.ts",
+      "import": "./src/react/LiquidGlass.js"
+    }
+  },
+  "scripts": {
+    "dev": "node ./scripts/dev-server.js",
+    "check": "node ./scripts/smoke-check.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.10.6"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "liquid-glass",
+    "glassmorphism",
+    "svg-filter",
+    "backdrop-filter",
+    "css"
+  ],
+  "license": "MIT"
+}

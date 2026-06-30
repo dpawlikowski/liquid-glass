@@ -1,0 +1,47 @@
+# Usage
+
+## CSS-only
+
+Add the SVG filter once in the document, load `liquid-glass.css`, then apply `.liquid-glass`.
+
+```html
+<div class="liquid-glass liquid-glass--vivid">
+  <span class="liquid-glass__refraction" aria-hidden="true"></span>
+  <div class="liquid-glass__content">Glass content</div>
+</div>
+```
+
+Use `--lg-scene-background` on the element or a parent when you want the refractive layer to mirror a known scene background.
+
+## JavaScript
+
+```js
+import {
+  injectLiquidGlassFilter,
+  setLiquidGlassMotion,
+  updateLiquidGlassFilter
+} from "liquid-glass";
+
+injectLiquidGlassFilter({
+  scale: 18,
+  baseFrequency: 0.008
+});
+
+updateLiquidGlassFilter("liquid-glass-filter", { scale: 14 });
+setLiquidGlassMotion("liquid-glass-filter", false);
+```
+
+## React
+
+```jsx
+import "liquid-glass/css";
+import { LiquidGlass } from "liquid-glass/react";
+
+<LiquidGlass intensity="vivid" style={{ "--lg-radius": "28px" }}>
+  Glass content
+</LiquidGlass>
+```
+
+## Performance notes
+
+Keep displacement under `25`, especially in Safari. Prefer one or two large liquid glass panels over many animated panels.

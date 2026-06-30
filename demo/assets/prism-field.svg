@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f8d67a"/>
+      <stop offset="0.32" stop-color="#ee6f8f"/>
+      <stop offset="0.63" stop-color="#48b8d8"/>
+      <stop offset="1" stop-color="#1d285a"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="28%" cy="24%" r="42%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="72%" cy="64%" r="38%">
+      <stop offset="0" stop-color="#7cffda" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#7cffda" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#glowA)"/>
+  <rect width="1600" height="1000" fill="url(#glowB)"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <g opacity="0.65">
+    <circle cx="240" cy="720" r="170" fill="#fff" fill-opacity="0.18"/>
+    <circle cx="1320" cy="260" r="210" fill="#fff" fill-opacity="0.16"/>
+    <path d="M0 830C220 690 385 720 585 790C820 872 1020 820 1200 680C1360 556 1478 520 1600 560V1000H0Z" fill="#111a46" fill-opacity="0.34"/>
+    <path d="M80 170L390 90L520 360L250 430Z" fill="#fff" fill-opacity="0.16"/>
+    <path d="M1040 120L1440 210L1320 480L930 390Z" fill="#fff" fill-opacity="0.13"/>
+    <path d="M610 500L840 420L970 650L690 725Z" fill="#fff" fill-opacity="0.15"/>
+  </g>
+</svg>

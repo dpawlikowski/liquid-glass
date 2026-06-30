@@ -1,0 +1,243 @@
+:root {
+  color-scheme: light;
+  --demo-scene: url("../assets/prism-field.svg");
+  --lg-scene-background: var(--demo-scene);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: #101426;
+  background: #101426;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.demo-shell {
+  min-height: 100vh;
+}
+
+.scene {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  padding: clamp(18px, 4vw, 52px);
+  overflow: hidden;
+  background-image: var(--demo-scene);
+  background-position: center;
+  background-size: cover;
+}
+
+.scene::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(255 255 255 / 0.1) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+.scene__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.26), transparent 24%),
+    radial-gradient(circle at 80% 18%, rgb(255 255 255 / 0.18), transparent 26%),
+    radial-gradient(circle at 60% 78%, rgb(30 39 84 / 0.34), transparent 30%);
+}
+
+.glass-card {
+  position: absolute;
+  top: 18vh;
+  left: 12vw;
+  width: min(420px, calc(100vw - 36px));
+  min-height: 300px;
+  padding: clamp(24px, 4vw, 42px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.glass-card:active {
+  cursor: grabbing;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: rgb(16 20 38 / 0.72);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 0.92;
+  letter-spacing: 0;
+}
+
+.lead {
+  max-width: 31ch;
+  margin: 22px 0 0;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  line-height: 1.55;
+  color: rgb(16 20 38 / 0.74);
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.metric-row span {
+  display: grid;
+  min-height: 58px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.36);
+  border-radius: 8px;
+  color: rgb(16 20 38 / 0.72);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.metric-row strong {
+  display: block;
+  font-size: 1.3rem;
+  color: #101426;
+}
+
+.control-panel {
+  align-self: end;
+  justify-self: end;
+  width: min(390px, calc(100vw - 36px));
+  padding: 18px;
+}
+
+.comparison {
+  position: absolute;
+  right: clamp(18px, 4vw, 52px);
+  bottom: clamp(178px, 26vh, 230px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: 12px;
+  width: min(360px, calc(100vw - 36px));
+}
+
+.comparison[hidden] {
+  display: none;
+}
+
+.comparison__item {
+  display: grid;
+  min-height: 92px;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-weight: 850;
+}
+
+.flat-glass {
+  filter: none;
+}
+
+.flat-glass .liquid-glass__refraction {
+  display: none;
+}
+
+.controls {
+  display: grid;
+  gap: 14px;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.control-row label,
+.toggle-row {
+  font-size: 0.9rem;
+  font-weight: 750;
+  color: rgb(16 20 38 / 0.74);
+}
+
+select,
+input[type="range"] {
+  width: 100%;
+}
+
+select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgb(16 20 38 / 0.18);
+  border-radius: 8px;
+  color: #101426;
+  background: rgb(255 255 255 / 0.56);
+}
+
+input[type="range"] {
+  accent-color: #142046;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: #142046;
+}
+
+@media (max-width: 760px) {
+  .scene {
+    min-height: 100svh;
+    padding: 18px;
+  }
+
+  .glass-card {
+    top: 7vh;
+    left: 18px;
+    min-height: 250px;
+    padding: 22px;
+  }
+
+  .control-panel {
+    align-self: end;
+    justify-self: center;
+    margin-bottom: 24px;
+    padding: 14px;
+  }
+
+  .comparison {
+    right: 18px;
+    bottom: 250px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .control-row {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
