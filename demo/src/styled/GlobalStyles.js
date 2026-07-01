@@ -59,10 +59,22 @@ export const GlobalStyles = createGlobalStyle`
 
   button, input, select { font: inherit; }
 
-  /* Glass artifacts — more pronounced chromatic fringes + light caustics */
+  /* Glass artifacts — more pronounced chromatic fringes, drifting caustics,
+     and a sweeping specular highlight that reads as a sun reflection
+     glinting across the surface as it passes. The highlight is a 5th
+     background layer with its own (much larger) travel distance, so it
+     needs its own keyframe rather than reusing lg-caustic-drift — animating
+     the same property (background-position) with two separate animations on
+     one element doesn't compose, the later one just wins outright. */
   body.glass-artifacts .liquid-glass {
     --lg-edge-red: rgb(255 86 116 / 0.72);
     --lg-edge-cyan: rgb(54 226 255 / 0.66);
+  }
+
+  @keyframes lg-artifacts-sweep {
+    0%   { background-position: 18% 28%, 78% 18%, 50% 80%, 0 0, -130% -70%; }
+    50%  { background-position: 24% 22%, 72% 26%, 46% 74%, 0 0,  130%  70%; }
+    100% { background-position: 18% 28%, 78% 18%, 50% 80%, 0 0, -130% -70%; }
   }
 
   body.glass-artifacts .liquid-glass::after {
@@ -77,8 +89,62 @@ export const GlobalStyles = createGlobalStyle`
         rgb(54 226 255  / 0.12) 55%,
         rgb(80 255 160  / 0.06) 75%,
         transparent 100%
+      ),
+      /* Sun-glint streak — a bright, narrow diagonal band on a much larger
+         background-size than the element, so most of its travel is spent
+         off-canvas and the visible pass reads as a single quick glint
+         rather than a constant diagonal stripe sitting on the glass. */
+      linear-gradient(
+        115deg,
+        transparent 38%,
+        rgb(255 255 255 / 0.95) 49%,
+        rgb(255 244 214 / 0.7) 53%,
+        transparent 62%
       ) !important;
+    background-size: auto, auto, auto, auto, 180% 180% !important;
+    background-repeat: no-repeat !important;
     mix-blend-mode: screen !important;
+    animation: lg-artifacts-sweep 4.5s ease-in-out infinite !important;
+  }
+
+  /* Transparency mode — body-level toggle so the control panel can switch
+     every window's pulse variant without threading a prop through each
+     window component (mirrors the .glass-artifacts pattern above). */
+  body.lg-pulse-subtle .glass-window.liquid-glass {
+    --lg-opacity-base: var(--lg-opacity);
+    --lg-pulse-amplitude: 0.1;
+    --lg-pulse-duration: 8s;
+    animation: lg-opacity-pulse var(--lg-pulse-duration) ease-in-out infinite;
+  }
+
+  body.lg-pulse-vivid .glass-window.liquid-glass {
+    --lg-opacity-base: var(--lg-opacity);
+    --lg-pulse-amplitude: 0.24;
+    --lg-pulse-duration: 4s;
+    animation: lg-opacity-pulse var(--lg-pulse-duration) ease-in-out infinite;
+  }
+
+  /* Drag-only activation — collapses every window's glass to flat at rest,
+     restoring it only while .is-dragging is present. */
+  body.lg-drag-only .glass-window.liquid-glass {
+    --lg-blur: 0px;
+    --lg-saturate: 100%;
+    --lg-opacity: 0.08;
+  }
+
+  body.lg-drag-only .glass-window.liquid-glass .liquid-glass__refraction {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  body.lg-drag-only .glass-window.liquid-glass.is-dragging {
+    --lg-blur: var(--lg-blur-active, 8px);
+    --lg-saturate: var(--lg-saturate-active, 180%);
+    --lg-opacity: var(--lg-opacity-active, 0.58);
+  }
+
+  body.lg-drag-only .glass-window.liquid-glass.is-dragging .liquid-glass__refraction {
+    opacity: 0.72;
   }
 
   /* Float animation pause */

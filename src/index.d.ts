@@ -81,6 +81,108 @@ export declare const SCALE_MIN: number;
 /** Maximum allowed `feDisplacementMap` scale value. */
 export declare const SCALE_MAX: number;
 
+/** Minimum tint fill opacity (`--lg-opacity`) — near-invisible, barely-there glass. */
+export declare const OPACITY_MIN: number;
+
+/** Maximum tint fill opacity (`--lg-opacity`) — fully opaque, no see-through content. */
+export declare const OPACITY_MAX: number;
+
+/** Default oscillation period for the `pulse-*` transparency variants. */
+export declare const PULSE_DURATION_DEFAULT: string;
+
+/** Default swing (in `--lg-opacity` units) for the `pulse-*` transparency variants. */
+export declare const PULSE_AMPLITUDE_DEFAULT: number;
+
+/** Transition duration for `.liquid-glass--drag-only` switching between its flat and active states. */
+export declare const DRAG_ONLY_TRANSITION: string;
+
+/** Velocity-driven refraction boost applied to the SVG displacement scale while actively dragging. */
+export declare const DRAG_REFRACTION_BOOST: number;
+
+/** Easing/duration pair for one named drag-return feel. */
+export interface DragReturnPreset {
+  readonly easing: string;
+  readonly duration: string;
+}
+
+/** Named easing/duration pairs for how a window snaps back into shape after a drag ends. */
+export declare const DRAG_RETURN_PRESETS: {
+  readonly bouncy: DragReturnPreset;
+  readonly smooth: DragReturnPreset;
+  readonly snappy: DragReturnPreset;
+};
+
+/** Default key into `DRAG_RETURN_PRESETS`. */
+export declare const DRAG_RETURN_DEFAULT: keyof typeof DRAG_RETURN_PRESETS;
+
+/** `{ min, max, step, default }` for one user-tunable range. */
+export interface LiquidGlassLimit {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly default: number;
+}
+
+/**
+ * Single source of truth for every user-tunable range in the effect —
+ * blur, refraction, saturation, opacity, and the drag-distortion strengths.
+ * A consumer building its own settings UI should read min/max/step/default
+ * from here rather than hard-coding separate numbers.
+ */
+export declare const LIQUID_GLASS_LIMITS: {
+  readonly blur: LiquidGlassLimit;
+  readonly refraction: LiquidGlassLimit;
+  readonly saturate: LiquidGlassLimit;
+  readonly opacity: LiquidGlassLimit;
+  readonly dragSkew: LiquidGlassLimit;
+  readonly dragCornerPull: LiquidGlassLimit;
+  readonly dragScaleSensitivity: LiquidGlassLimit;
+  readonly dragScaleMax: LiquidGlassLimit;
+};
+
+/** `{ blur, refraction, saturate, opacity }` combination for one named optical preset. */
+export interface LiquidGlassPreset {
+  readonly blur: number;
+  readonly refraction: number;
+  readonly saturate: number;
+  readonly opacity: number;
+}
+
+/** Named combinations of blur/refraction/saturation/opacity — selecting one drives every optical value at once. */
+export declare const PRESETS: {
+  readonly vivid: LiquidGlassPreset;
+  readonly subtle: LiquidGlassPreset;
+  readonly vision: LiquidGlassPreset;
+};
+
+/** Default key into `PRESETS`. */
+export declare const PRESET_DEFAULT: keyof typeof PRESETS;
+
+/** `{ skew, cornerPull, scaleSensitivity, scaleMax }` combination for one named drag-distortion intensity. */
+export interface DragDistortionPreset {
+  readonly skew: number;
+  readonly cornerPull: number;
+  readonly scaleSensitivity: number;
+  readonly scaleMax: number;
+}
+
+/**
+ * Named intensities for the drag-time "liquid" distortion (skew + corner
+ * pull + scale, layered together). `"none"` disables the stretch entirely;
+ * `"elastic"` is the original, more pronounced "rubbery" squish; `"wild"`
+ * exaggerates it further. Selecting one sets a starting point — the
+ * individual skew/corner-pull/scale values can still be hand-tuned after.
+ */
+export declare const DRAG_DISTORTION_PRESETS: {
+  readonly none: DragDistortionPreset;
+  readonly subtle: DragDistortionPreset;
+  readonly elastic: DragDistortionPreset;
+  readonly wild: DragDistortionPreset;
+};
+
+/** Default key into `DRAG_DISTORTION_PRESETS`. */
+export declare const DRAG_DISTORTION_DEFAULT: keyof typeof DRAG_DISTORTION_PRESETS;
+
 /**
  * Injects the SVG filter into `document.body` and returns the `<filter>` element.
  * Idempotent — calling it again with the same `id` updates the filter in-place.

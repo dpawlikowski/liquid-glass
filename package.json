@@ -28,7 +28,7 @@
     }
   },
   "scripts": {
-    "dev": "node ./scripts/dev-server.js",
+    "dev": "vite --config vite.demo.config.js",
     "build:demo": "vite build --config vite.demo.config.js",
     "check": "node ./scripts/smoke-check.js",
     "test": "node --test tests/*.test.js"
@@ -36,6 +36,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
     "happy-dom": "^20.10.6",
+    "playwright": "^1.61.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "styled-components": "^6.4.3",

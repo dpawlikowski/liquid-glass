@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import styled from "styled-components";
 import { DraggableWindow } from "./DraggableWindow.jsx";
 import { PlayerWindow } from "../styled/GlassWindow.js";
 import { kfBarWave, kfSpin } from "../styled/GlobalStyles.js";
 import { color } from "../styled/theme.js";
 import { WINDOWS } from "../windows.config.js";
+import { pctFromClientX, pctFromKey } from "../utils/sliderMath.js";
 
 const WIN = WINDOWS.find(w => w.key === "player");
 
@@ -91,8 +92,18 @@ const TimeLabel = styled.span`
 
 const BarWrap = styled.div`
   position: relative;
-  padding: 8px 0;
+  /* Wider invisible hit area than the 4px visual track so grabbing/dragging
+     the thumb is forgiving on both mouse and touch — the old 8px padding
+     made the draggable region barely bigger than the thumb itself. */
+  padding: 12px 0;
   cursor: pointer;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid ${color.purple};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
 `;
 
 const BarTrack = styled.div`
@@ -182,10 +193,34 @@ export function MediaPlayer({ visible, onBringToFront }) {
     return () => clearInterval(timer.current);
   }, [playing]);
 
-  function seek(e) {
+  // Pointer-drag seeking: pointerdown captures the pointer and seeks to the
+  // press position, pointermove continues updating `pct` while the pointer
+  // stays down (previously only `onClick` fired, so dragging the thumb did
+  // nothing until release — the "slider doesn't work" symptom), and
+  // pointerup/cancel release capture.
+  const seekFromEvent = useCallback((e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    setPct(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
-  }
+    setPct(pctFromClientX(e.clientX, rect));
+  }, []);
+
+  const onSeekPointerDown = useCallback((e) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    seekFromEvent(e);
+  }, [seekFromEvent]);
+
+  const onSeekPointerMove = useCallback((e) => {
+    if (e.buttons === 0) return;
+    seekFromEvent(e);
+  }, [seekFromEvent]);
+
+  const onSeekKeyDown = useCallback((e) => {
+    setPct(p => {
+      const next = pctFromKey(e.key, p);
+      if (next === null) return p;
+      e.preventDefault();
+      return next;
+    });
+  }, []);
 
   return (
     <DraggableWindow
@@ -219,13 +254,24 @@ export function MediaPlayer({ visible, onBringToFront }) {
 
         <ProgressRow>
           <TimeLabel>{fmt((pct / 100) * TRACK_TOTAL_S)}</TimeLabel>
-          <BarWrap onClick={seek}>
+          <BarWrap
+            role="slider"
+            tabIndex={0}
+            aria-label="Seek"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-valuetext={fmt((pct / 100) * TRACK_TOTAL_S)}
+            onPointerDown={onSeekPointerDown}
+            onPointerMove={onSeekPointerMove}
+            onKeyDown={onSeekKeyDown}
+          >
             <BarTrack>
               <BarFill $pct={pct} />
               <BarThumb $pct={pct} />
             </BarTrack>
           </BarWrap>
-          <TimeLabel>3:51</TimeLabel>
+          <TimeLabel>{fmt(TRACK_TOTAL_S)}</TimeLabel>
         </ProgressRow>
 
         <Controls>

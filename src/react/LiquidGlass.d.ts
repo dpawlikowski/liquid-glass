@@ -54,6 +54,49 @@ export interface LiquidGlassProps extends HTMLAttributes<HTMLElement> {
    * @default true
    */
   refractive?: boolean;
+
+  /**
+   * Overrides the tint fill opacity (`--lg-opacity`) directly, independent of
+   * `intensity`. Clamped to `OPACITY_MIN`–`OPACITY_MAX` (`0.04`–`1`) —
+   * below that range the glass becomes indistinguishable from plain blur,
+   * above it content behind becomes illegible.
+   */
+  opacity?: number;
+
+  /**
+   * Controls whether — and how much — the glass's transparency varies over
+   * time instead of staying fixed.
+   * - `"static"`       — fixed opacity (default)
+   * - `"pulse-subtle"` — small, slow oscillation
+   * - `"pulse-vivid"`  — larger, faster oscillation
+   * @default "static"
+   */
+  transparency?: "static" | "pulse-subtle" | "pulse-vivid" | (string & {});
+
+  /**
+   * Overrides how far (in `--lg-opacity` units) the `pulse-*` transparency
+   * variants swing from the resting opacity. Only has an effect when
+   * `transparency` is `"pulse-subtle"` or `"pulse-vivid"`.
+   * @default PULSE_AMPLITUDE_DEFAULT (per-variant in CSS otherwise)
+   */
+  pulseAmplitude?: number;
+
+  /**
+   * Overrides the period of the `pulse-*` opacity oscillation, e.g. `"4s"`.
+   * Only has an effect when `transparency` is `"pulse-subtle"` or
+   * `"pulse-vivid"`.
+   * @default PULSE_DURATION_DEFAULT (per-variant in CSS otherwise)
+   */
+  pulseDuration?: string;
+
+  /**
+   * When `"drag"`, the blur/refraction/tint effect only renders while the
+   * element also carries the `.is-dragging` class (set by your own drag
+   * handler); at rest the element collapses to a flat, near-invisible
+   * surface. `"always"` (default) keeps the effect on permanently.
+   * @default "always"
+   */
+  activateOn?: "always" | "drag";
 }
 
 /**

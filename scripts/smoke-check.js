@@ -49,6 +49,11 @@ const REQUIRED_EXPORTS = [
   "filterDefaults",
   "SCALE_MIN",
   "SCALE_MAX",
+  "LIQUID_GLASS_LIMITS",
+  "PRESETS",
+  "PRESET_DEFAULT",
+  "DRAG_DISTORTION_PRESETS",
+  "DRAG_DISTORTION_DEFAULT",
 ];
 
 for (const name of REQUIRED_EXPORTS) {
@@ -67,6 +72,11 @@ const REQUIRED_CSS_SELECTORS = [
   ".liquid-glass--subtle",
   ".liquid-glass--vivid",
   ".liquid-glass--vision",
+  ".liquid-glass--static",
+  ".liquid-glass--pulse-subtle",
+  ".liquid-glass--pulse-vivid",
+  ".liquid-glass--drag-only",
+  ".liquid-glass--artifacts",
   "--lg-blur",
   "--lg-saturate",
   "--lg-opacity",
@@ -89,6 +99,26 @@ assert(pkg.exports?.["./react"]?.import, "package.json missing ./react import ex
 const demoHtml = fs.readFileSync("demo/index.html", "utf8");
 assert(demoHtml.includes('id="root"'), "demo/index.html missing React root element");
 assert(demoHtml.includes("main.jsx"),  "demo/index.html must reference main.jsx");
+// Regression guard: demo/index.html previously linked the core stylesheet
+// via <link href="../src/core/liquid-glass.css">, a path resolved against
+// the *served page's URL* rather than this file's location on disk. Under
+// Vite's `root: "demo"` that silently 404s (SPA fallback serves index.html
+// as "CSS", 0 rules loaded) — every .liquid-glass visual disappeared with
+// no error anywhere. See docs/transparency-and-activation.md ("Audit
+// follow-up #2"). The stylesheet must be imported as a JS module instead,
+// which resolves correctly through Vite's module graph.
+assert(
+  !/<link[^>]+liquid-glass\.css/.test(demoHtml),
+  "demo/index.html must not <link> the core stylesheet directly — a relative " +
+  "href resolves against the served URL, not this file's location, and 404s " +
+  'silently under Vite\'s `root: "demo"`. Import it as a JS module in main.jsx instead.',
+);
+
+const demoMain = fs.readFileSync("demo/src/main.jsx", "utf8");
+assert(
+  demoMain.includes("core/liquid-glass.css"),
+  "demo/src/main.jsx must import the core stylesheet as a JS module",
+);
 
 const demoApp = fs.readFileSync("demo/src/App.jsx", "utf8");
 assert(demoApp.includes("filterDefaults"), "App.jsx must use filterDefaults from the library");

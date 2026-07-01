@@ -1,5 +1,6 @@
 import React from "react";
 import { injectLiquidGlassFilter } from "../core/inject-filter.js";
+import { OPACITY_MIN, OPACITY_MAX } from "../core/constants.js";
 
 // Tracks which filter IDs have already been injected so that re-renders and
 // StrictMode double-invocations don't create duplicate SVG hosts.
@@ -29,6 +30,11 @@ export function LiquidGlass({
   as: Element = "div",
   filterId = "liquid-glass-filter",
   refractive = true,
+  opacity,
+  pulseAmplitude,
+  pulseDuration,
+  transparency = "static",
+  activateOn = "always",
   ...rest
 }) {
   ensureFilter(filterId);
@@ -40,6 +46,11 @@ export function LiquidGlass({
     // image isn't available for the refraction sprite to sample.
     !refractive && "liquid-glass--simple",
     intensity   && `liquid-glass--${intensity}`,
+    // Makes the glass sometimes more, sometimes less transparent instead of
+    // a single fixed opacity. "static" intentionally renders no extra class.
+    transparency && transparency !== "static" && `liquid-glass--${transparency}`,
+    // Only reveal blur/refraction while the consumer also toggles `.is-dragging`.
+    activateOn === "drag" && "liquid-glass--drag-only",
     className,
   ]
     .filter(Boolean)
@@ -49,6 +60,11 @@ export function LiquidGlass({
     // Point the CSS var at the correct filter ID so multiple filters on the
     // same page don't bleed into each other.
     "--lg-filter": `url("#${filterId}")`,
+    ...(opacity !== undefined
+      ? { "--lg-opacity": Math.min(OPACITY_MAX, Math.max(OPACITY_MIN, opacity)) }
+      : null),
+    ...(pulseAmplitude !== undefined ? { "--lg-pulse-amplitude": pulseAmplitude } : null),
+    ...(pulseDuration  !== undefined ? { "--lg-pulse-duration":  pulseDuration }  : null),
     ...style,
   };
 

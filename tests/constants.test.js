@@ -16,6 +16,17 @@ import {
   FILTER_REGION_SIZE,
   DEFAULT_FILTER_ID,
   FILTER_DEFAULTS,
+  OPACITY_MIN,
+  OPACITY_MAX,
+  PULSE_DURATION_DEFAULT,
+  PULSE_AMPLITUDE_DEFAULT,
+  DRAG_ONLY_TRANSITION,
+  DRAG_REFRACTION_BOOST,
+  DRAG_RETURN_PRESETS,
+  DRAG_RETURN_DEFAULT,
+  LIQUID_GLASS_LIMITS,
+  PRESETS,
+  PRESET_DEFAULT,
 } from "../src/core/constants.js";
 
 describe("SCALE_MIN / SCALE_MAX", () => {
@@ -70,6 +81,82 @@ describe("DEFAULT_FILTER_ID", () => {
   });
 });
 
+describe("OPACITY_MIN / OPACITY_MAX", () => {
+  it("MIN < MAX", () => assert.ok(OPACITY_MIN < OPACITY_MAX));
+  it("both fall within the valid opacity range [0, 1]", () => {
+    assert.ok(OPACITY_MIN >= 0 && OPACITY_MIN <= 1);
+    assert.ok(OPACITY_MAX >= 0 && OPACITY_MAX <= 1);
+  });
+  it("FILTER_DEFAULTS-independent resting opacity (0.58) falls within bounds", () => {
+    assert.ok(0.58 >= OPACITY_MIN && 0.58 <= OPACITY_MAX);
+  });
+});
+
+describe("PULSE_DURATION_DEFAULT / PULSE_AMPLITUDE_DEFAULT", () => {
+  it("PULSE_DURATION_DEFAULT is a positive CSS time string ending with 's'", () => {
+    assert.ok(typeof PULSE_DURATION_DEFAULT === "string");
+    assert.ok(PULSE_DURATION_DEFAULT.endsWith("s"));
+    assert.ok(parseFloat(PULSE_DURATION_DEFAULT) > 0);
+  });
+
+  it("PULSE_AMPLITUDE_DEFAULT is a small positive fraction smaller than the opacity range", () => {
+    assert.ok(PULSE_AMPLITUDE_DEFAULT > 0);
+    assert.ok(PULSE_AMPLITUDE_DEFAULT < OPACITY_MAX - OPACITY_MIN);
+  });
+});
+
+describe("DRAG_ONLY_TRANSITION", () => {
+  it("is a positive CSS time string ending with 's'", () => {
+    assert.ok(typeof DRAG_ONLY_TRANSITION === "string");
+    assert.ok(DRAG_ONLY_TRANSITION.endsWith("s"));
+    assert.ok(parseFloat(DRAG_ONLY_TRANSITION) > 0);
+  });
+});
+
+describe("DRAG_REFRACTION_BOOST", () => {
+  it("is a positive number", () => {
+    assert.equal(typeof DRAG_REFRACTION_BOOST, "number");
+    assert.ok(DRAG_REFRACTION_BOOST > 0);
+  });
+
+  it("boosting SCALE_MAX still clamps within filter bounds expectations", () => {
+    // The boost is applied on top of a live scale value and then clamped by
+    // clampScale() in inject-filter.js — verify it doesn't dwarf the range.
+    assert.ok(DRAG_REFRACTION_BOOST < SCALE_MAX);
+  });
+});
+
+describe("DRAG_RETURN_PRESETS", () => {
+  it("has an entry for bouncy, smooth and snappy", () => {
+    for (const key of ["bouncy", "smooth", "snappy"]) {
+      assert.ok(key in DRAG_RETURN_PRESETS, `Missing preset: ${key}`);
+    }
+  });
+
+  it("every preset has a cubic-bezier easing and a positive duration", () => {
+    for (const [name, preset] of Object.entries(DRAG_RETURN_PRESETS)) {
+      assert.ok(preset.easing.startsWith("cubic-bezier("), `${name}.easing should be a cubic-bezier()`);
+      assert.ok(preset.duration.endsWith("s"), `${name}.duration should be a CSS time string`);
+      assert.ok(parseFloat(preset.duration) > 0, `${name}.duration should be positive`);
+    }
+  });
+
+  it("DRAG_RETURN_DEFAULT names a real preset", () => {
+    assert.ok(DRAG_RETURN_DEFAULT in DRAG_RETURN_PRESETS);
+  });
+
+  it("'bouncy' is the only preset with an overshoot easing (a y-coordinate > 1)", () => {
+    // In cubic-bezier(x1, y1, x2, y2), a y-coordinate above 1 is what
+    // produces the overshoot/bounce past the target value; x-coordinates
+    // are time and always stay within [0, 1].
+    const overshootCount = Object.values(DRAG_RETURN_PRESETS).filter(p => {
+      const [, y1, , y2] = p.easing.match(/-?[\d.]+/g).map(Number);
+      return y1 > 1 || y2 > 1;
+    }).length;
+    assert.equal(overshootCount, 1);
+  });
+});
+
 describe("FILTER_DEFAULTS", () => {
   it("has all required keys", () => {
     const keys = ["id", "baseFrequency", "numOctaves", "scale", "seed", "animate", "duration"];
@@ -101,5 +188,56 @@ describe("FILTER_DEFAULTS", () => {
     assert.ok(typeof FILTER_DEFAULTS.duration === "string");
     assert.ok(FILTER_DEFAULTS.duration.endsWith("s"));
     assert.ok(parseFloat(FILTER_DEFAULTS.duration) > 0);
+  });
+});
+
+describe("LIQUID_GLASS_LIMITS", () => {
+  const keys = ["blur", "refraction", "saturate", "opacity", "dragSkew", "dragCornerPull"];
+
+  it("defines every expected tunable", () => {
+    for (const key of keys) assert.ok(key in LIQUID_GLASS_LIMITS, `missing ${key}`);
+  });
+
+  for (const key of keys) {
+    it(`${key}: min < max, default within [min, max], step > 0`, () => {
+      const { min, max, step, default: def } = LIQUID_GLASS_LIMITS[key];
+      assert.ok(min < max, `${key}.min (${min}) should be < max (${max})`);
+      assert.ok(step > 0, `${key}.step should be > 0`);
+      assert.ok(def >= min && def <= max, `${key}.default (${def}) should be within [${min}, ${max}]`);
+    });
+  }
+
+  it("opacity bounds are derived from OPACITY_MIN/MAX (percent)", () => {
+    assert.equal(LIQUID_GLASS_LIMITS.opacity.min, Math.round(OPACITY_MIN * 100));
+    assert.equal(LIQUID_GLASS_LIMITS.opacity.max, Math.round(OPACITY_MAX * 100));
+  });
+
+  it("refraction bounds match SCALE_MIN/SCALE_MAX", () => {
+    assert.equal(LIQUID_GLASS_LIMITS.refraction.min, SCALE_MIN);
+    assert.equal(LIQUID_GLASS_LIMITS.refraction.max, SCALE_MAX);
+  });
+});
+
+describe("PRESETS / PRESET_DEFAULT", () => {
+  it("PRESET_DEFAULT names an existing preset", () => {
+    assert.ok(PRESET_DEFAULT in PRESETS);
+  });
+
+  it("every preset's values fall within LIQUID_GLASS_LIMITS", () => {
+    for (const [name, values] of Object.entries(PRESETS)) {
+      for (const [key, value] of Object.entries(values)) {
+        const { min, max } = LIQUID_GLASS_LIMITS[key];
+        assert.ok(
+          value >= min && value <= max,
+          `${name}.${key} (${value}) out of bounds [${min}, ${max}]`,
+        );
+      }
+    }
+  });
+
+  it("presets keep opacity low (lighter glass, matching the old demo's look)", () => {
+    for (const [name, { opacity }] of Object.entries(PRESETS)) {
+      assert.ok(opacity <= 50, `${name}.opacity (${opacity}) expected to stay <= 50`);
+    }
   });
 });

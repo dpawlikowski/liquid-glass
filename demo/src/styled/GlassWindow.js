@@ -18,16 +18,40 @@ export const GlassWindow = styled.div.attrs(({ $floatDelay = "0s", $enterDelay =
   --drag-skew-x: 0deg;
   --drag-skew-y: 0deg;
   --drag-scale:  1;
+  --drag-radius-lead:  0px;
+  --drag-radius-trail: 0px;
+  --drag-origin-x: 50%;
+  --drag-origin-y: 50%;
+
+  /* Pivoting around the grab point (set by useDrag.js on pointerdown)
+     instead of the element's fixed center keeps the squish localized to
+     where the pointer actually is — grabbing a corner and skewing around
+     the center is what made the window look like it collapsed into a
+     trapezoid. */
+  transform-origin: var(--drag-origin-x) var(--drag-origin-y);
 
   transform:
     skewX(var(--drag-skew-x))
     skewY(var(--drag-skew-y))
     scale(var(--drag-scale));
 
+  /* Asymmetric corner radius — leading corners (direction of travel) pull
+     tighter, trailing corners loosen — layered on top of the uniform
+     skew/scale squish above for a less rigid, more "liquid" silhouette. */
+  border-radius:
+    calc(var(--lg-radius, 24px) + var(--drag-radius-lead))
+    calc(var(--lg-radius, 24px) + var(--drag-radius-trail))
+    calc(var(--lg-radius, 24px) + var(--drag-radius-trail))
+    calc(var(--lg-radius, 24px) + var(--drag-radius-lead));
+  /* Return-from-drag feel is configurable (Control Panel "Drag return"):
+     --drag-return-duration/--drag-return-easing default to the original
+     bouncy spring but can be swapped for a smooth or snappy critically-
+     damped curve without touching this component. */
   transition:
-    transform 0.5s ${timing.spring},
+    transform var(--drag-return-duration, 0.5s) var(--drag-return-easing, ${timing.spring}),
     opacity   0.35s ${timing.ease},
-    box-shadow 0.25s ${timing.ease};
+    box-shadow 0.25s ${timing.ease},
+    border-radius var(--drag-return-duration, 0.4s) var(--drag-return-easing, cubic-bezier(0.34, 1.56, 0.64, 1));
 
   animation:
     ${kfWindowEnter} 0.55s ${timing.spring} var(--enter-delay, 0ms) both,
@@ -37,11 +61,33 @@ export const GlassWindow = styled.div.attrs(({ $floatDelay = "0s", $enterDelay =
     transition: none;
     cursor: grabbing;
     z-index: ${zIndex.windowFront};
-    animation-play-state: running, paused;
+    /* kfWindowFloat animates the transform property (translateY) — even
+       paused, a running CSS animation keeps owning that property over the
+       static declaration above, so the drag skew/scale transform never
+       actually painted; only the float's frozen translateY did.
+       animation-play-state: paused alone can't fix this, since it still
+       leaves the animation in control of the property. Dropping the
+       animation shorthand entirely hands transform back to the static
+       skewX/skewY/scale rule for the duration of the drag. kfWindowEnter
+       has long since finished by the time anyone can drag, so losing its
+       both-held end frame here is a no-op. */
+    animation: none;
     box-shadow: 0 40px 100px rgb(0 0 0 / 0.38), 0 0 0 1px rgb(${color.white} / 0.2) !important;
   }
 
   &.is-hidden {
+    /* Force the liquid distortion back to neutral (transition: none — no
+       spring-back needed, it's invisible anyway) so a window toggled off
+       mid-drag can never reappear pre-skewed: setPointerCapture keeps
+       routing pointer events to this element even while hidden, so without
+       this reset a dropped pointerup while hidden would otherwise leave it
+       visually "stuck" in the liquid state the instant it's shown again. */
+    --drag-skew-x: 0deg;
+    --drag-skew-y: 0deg;
+    --drag-scale: 1;
+    --drag-radius-lead: 0px;
+    --drag-radius-trail: 0px;
+    transition: none;
     opacity: 0;
     pointer-events: none;
     transform: scale(0.88);

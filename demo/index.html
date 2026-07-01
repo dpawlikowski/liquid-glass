@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>liquid-glass — interactive demo</title>
-    <link rel="stylesheet" href="../src/core/liquid-glass.css">
+    <!-- Loaded via a JS import in src/main.jsx instead of a <link> here —
+         a stylesheet <link> is resolved against the served page's URL
+         (Vite root: "demo"), not this file's location on disk, so a
+         relative "../src/..." path silently 404s under the dev server. -->
   </head>
   <body>
     <div id="root"></div>
