@@ -27,7 +27,7 @@ import {
   LIQUID_GLASS_LIMITS,
   PRESETS,
   PRESET_DEFAULT,
-} from "../src/core/constants.js";
+} from "../dist/core/constants.js";
 
 describe("SCALE_MIN / SCALE_MAX", () => {
   it("SCALE_MIN is 0", () => assert.equal(SCALE_MIN, 0));

@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-07-02
+
+First public npm release as `@dpawlikowski/liquid-glass` (the unscoped `liquid-glass` name is reserved on npm).
+
 ### Fixed
 
 - **Preset/"Drag stretch" selects silently went stale after hand-tuning a slider.** Picking e.g. "Elastic" and then nudging the Corner pull slider left the select still reading "Elastic" even though the live values no longer matched it — a misleading "what am I actually looking at?" state. The Preset and Drag stretch `<select>`s now compare live slider values against every named preset (`matchPreset()` in `demo/src/utils/presetMath.js`) and fall back to a disabled "Custom" option whenever nothing matches exactly. See `tests/preset-sync.test.js`.

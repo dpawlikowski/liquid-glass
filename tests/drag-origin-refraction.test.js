@@ -19,8 +19,8 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
 import { computeDragOrigin } from "../demo/src/utils/dragMath.js";
-import { injectLiquidGlassFilter, updateLiquidGlassFilter, filterDefaults } from "../src/index.js";
-import { DRAG_REFRACTION_BOOST } from "../src/core/constants.js";
+import { injectLiquidGlassFilter, updateLiquidGlassFilter, filterDefaults } from "../dist/index.js";
+import { DRAG_REFRACTION_BOOST } from "../dist/core/constants.js";
 
 let win;
 

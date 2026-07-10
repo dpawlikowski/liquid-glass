@@ -3,13 +3,14 @@ export {
   setLiquidGlassMotion,
   updateLiquidGlassFilter,
 } from "./core/inject-filter.js";
+export type { FilterOptions, MotionOptions } from "./core/inject-filter.js";
 
 /**
  * The default option values used by every filter function.
  * Import this to reference defaults in your own code without hard-coding them.
  *
  * @example
- * import { filterDefaults } from "liquid-glass";
+ * import { filterDefaults } from "@dpawlikowski/liquid-glass";
  * setLiquidGlassMotion("my-filter", false, {
  *   baseFrequency: filterDefaults.baseFrequency
  * });
@@ -31,4 +32,10 @@ export {
   PRESET_DEFAULT,
   DRAG_DISTORTION_PRESETS,
   DRAG_DISTORTION_DEFAULT,
+} from "./core/constants.js";
+export type {
+  DragReturnPreset,
+  LiquidGlassLimit,
+  LiquidGlassPreset,
+  DragDistortionPreset,
 } from "./core/constants.js";

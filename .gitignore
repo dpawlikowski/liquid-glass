@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-demo/
+*.tgz
 .DS_Store
 *.log
 .env

@@ -1,45 +1,55 @@
 {
-  "name": "liquid-glass",
-  "version": "0.2.0",
+  "name": "@dpawlikowski/liquid-glass",
+  "version": "0.3.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Pure CSS and SVG liquid glass refraction effect inspired by iOS and visionOS.",
   "author": "Dominik Pawlikowski",
   "type": "module",
-  "types": "./src/index.d.ts",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
-    "src",
+    "dist",
     "docs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "sideEffects": [
-    "./src/core/liquid-glass.css"
+    "./dist/core/liquid-glass.css"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "import": "./src/index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "./css": "./src/core/liquid-glass.css",
-    "./filter.svg": "./src/core/liquid-glass.svg",
+    "./css": "./dist/core/liquid-glass.css",
+    "./filter.svg": "./dist/core/liquid-glass.svg",
     "./react": {
-      "types": "./src/react/LiquidGlass.d.ts",
-      "import": "./src/react/LiquidGlass.js"
+      "types": "./dist/react/LiquidGlass.d.ts",
+      "import": "./dist/react/LiquidGlass.js"
     }
   },
   "scripts": {
     "dev": "vite --config vite.demo.config.js",
     "build:demo": "vite build --config vite.demo.config.js",
+    "build": "tsc -p tsconfig.build.json && node ./scripts/copy-assets.js",
     "check": "node ./scripts/smoke-check.js",
-    "test": "node --test tests/*.test.js"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.js",
+    "prepack": "npm run typecheck && npm run build && npm test && npm run check"
   },
   "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
     "@vitejs/plugin-react": "^4.7.0",
     "happy-dom": "^20.10.6",
     "playwright": "^1.61.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "styled-components": "^6.4.3",
+    "typescript": "^7.0.2",
     "vite": "^5.3.0"
   },
   "peerDependencies": {
@@ -63,7 +73,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dpawlikowski0/liquid-glass.git"
+    "url": "https://github.com/dpawlikowski/liquid-glass.git"
   },
   "homepage": "https://dpawlikowski0.github.io/liquid-glass/"
 }

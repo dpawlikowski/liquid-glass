@@ -5,8 +5,6 @@ import {
   setLiquidGlassMotion,
   updateLiquidGlassFilter,
   filterDefaults,
-} from "../../src/index.js";
-import {
   DRAG_RETURN_PRESETS,
   DRAG_RETURN_DEFAULT,
   LIQUID_GLASS_LIMITS,
@@ -14,7 +12,7 @@ import {
   PRESET_DEFAULT,
   DRAG_DISTORTION_PRESETS,
   DRAG_DISTORTION_DEFAULT,
-} from "../../src/core/constants.js";
+} from "@dpawlikowski/liquid-glass";
 import { GlobalStyles, kfOrbFloat } from "./styled/GlobalStyles.js";
 import { HeroCard }      from "./components/HeroCard.jsx";
 import { MediaPlayer }   from "./components/MediaPlayer.jsx";

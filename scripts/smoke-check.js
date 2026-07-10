@@ -93,6 +93,10 @@ assert(pkg.exports?.["."]?.import, "package.json missing root import export");
 assert(pkg.exports?.["."]?.types,  "package.json missing root types export");
 assert(pkg.exports?.["./css"],     "package.json missing ./css export");
 assert(pkg.exports?.["./react"]?.import, "package.json missing ./react import export");
+assert(pkg.name?.startsWith("@"), "package.json name must be scoped for npm publish (liquid-glass is taken)");
+assert(pkg.publishConfig?.access === "public", "package.json must set publishConfig.access to public");
+assert(Array.isArray(pkg.files) && pkg.files.length > 0, "package.json must declare published files");
+assert(!pkg.files.includes("demo"), "published files must not include the demo app");
 
 /* ── Demo integrity ─────────────────────────────────────────────── */
 

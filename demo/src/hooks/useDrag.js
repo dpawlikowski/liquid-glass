@@ -11,8 +11,7 @@ import {
   DRAG_SCALE_SENSITIVITY,
   DRAG_SCALE_MAX,
 } from "../utils/dragMath.js";
-import { updateLiquidGlassFilter, filterDefaults } from "../../../src/index.js";
-import { DRAG_REFRACTION_BOOST } from "../../../src/core/constants.js";
+import { updateLiquidGlassFilter, filterDefaults, DRAG_REFRACTION_BOOST } from "@dpawlikowski/liquid-glass";
 
 // Reads a numeric --drag-* tuning var from :root, falling back to the
 // dragMath constant when the demo's control panel hasn't set one (or the

@@ -2,7 +2,7 @@
  * Pure drag-distortion math — shared between the useDrag hook and tests.
  * No DOM, no React, no side-effects.
  */
-import { DRAG_DISTORTION_PRESETS, DRAG_DISTORTION_DEFAULT } from "../../../src/core/constants.js";
+import { DRAG_DISTORTION_PRESETS, DRAG_DISTORTION_DEFAULT } from "@dpawlikowski/liquid-glass";
 
 /**
  * How strongly pointer velocity maps to element skew (degrees per pixel).

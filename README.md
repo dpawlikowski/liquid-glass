@@ -1,8 +1,8 @@
 # liquid-glass
 
-[![npm](https://img.shields.io/npm/v/liquid-glass)](https://www.npmjs.com/package/liquid-glass)
+[![npm](https://img.shields.io/npm/v/@dpawlikowski/liquid-glass)](https://www.npmjs.com/package/@dpawlikowski/liquid-glass)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Bundle size](https://img.shields.io/bundlephobia/minzip/liquid-glass)](https://bundlephobia.com/package/liquid-glass)
+[![Bundle size](https://img.shields.io/bundlephobia/minzip/@dpawlikowski/liquid-glass)](https://bundlephobia.com/package/@dpawlikowski/liquid-glass)
 
 Liquid glass refraction effect built entirely from CSS and SVG — no WebGL, no canvas, no runtime dependencies.
 
@@ -20,7 +20,7 @@ Liquid glass refraction effect built entirely from CSS and SVG — no WebGL, no 
 ## Install
 
 ```sh
-npm install liquid-glass
+npm install @dpawlikowski/liquid-glass
 ```
 
 ---
@@ -30,7 +30,7 @@ npm install liquid-glass
 ### HTML + vanilla JS
 
 ```html
-<link rel="stylesheet" href="node_modules/liquid-glass/src/core/liquid-glass.css">
+<link rel="stylesheet" href="node_modules/@dpawlikowski/liquid-glass/src/core/liquid-glass.css">
 
 <div class="liquid-glass liquid-glass--vivid">
   <span class="liquid-glass__refraction" aria-hidden="true"></span>
@@ -40,7 +40,7 @@ npm install liquid-glass
 </div>
 
 <script type="module">
-  import { injectLiquidGlassFilter } from "liquid-glass";
+  import { injectLiquidGlassFilter } from "@dpawlikowski/liquid-glass";
   injectLiquidGlassFilter();
 </script>
 ```
@@ -56,8 +56,8 @@ Set `--lg-scene-background` to match your page background for strongest refracti
 ### React
 
 ```jsx
-import "liquid-glass/css";
-import { LiquidGlass } from "liquid-glass/react";
+import "@dpawlikowski/liquid-glass/css";
+import { LiquidGlass } from "@dpawlikowski/liquid-glass/react";
 
 export function Card() {
   return (
@@ -115,7 +115,7 @@ import {
   filterDefaults,
   SCALE_MIN,
   SCALE_MAX,
-} from "liquid-glass";
+} from "@dpawlikowski/liquid-glass";
 
 // Inject once — idempotent, safe to call multiple times.
 injectLiquidGlassFilter({ scale: filterDefaults.scale });
@@ -145,7 +145,7 @@ console.log(SCALE_MIN, SCALE_MAX); // 0 25
 All defaults are available as `filterDefaults` so you never need to hardcode them:
 
 ```js
-import { filterDefaults } from "liquid-glass";
+import { filterDefaults } from "@dpawlikowski/liquid-glass";
 
 // Reference defaults instead of duplicating magic numbers.
 injectLiquidGlassFilter({ scale: filterDefaults.scale * 0.75 });
@@ -164,8 +164,8 @@ Enables or disables the `<animate>` turbulence animation. Pass `{ baseFrequency,
 ## React component
 
 ```jsx
-import "liquid-glass/css";
-import { LiquidGlass } from "liquid-glass/react";
+import "@dpawlikowski/liquid-glass/css";
+import { LiquidGlass } from "@dpawlikowski/liquid-glass/react";
 
 <LiquidGlass
   intensity="vivid"       // preset suffix
@@ -223,6 +223,16 @@ npm test            # unit tests (node:test + happy-dom)
 npm run check       # smoke check — validates files, API surface, and CSS selectors
 npm run dev         # interactive demo server
 npm run build:demo  # production demo build → dist-demo/
+npm pack            # preview the published tarball (runs test + check via prepack)
+```
+
+## Publish
+
+The package is published as `@dpawlikowski/liquid-glass` (the unscoped `liquid-glass` name is taken on npm).
+
+```sh
+npm login
+npm publish --access public
 ```
 
 ---

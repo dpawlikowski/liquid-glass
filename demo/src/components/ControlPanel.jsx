@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { color, zIndex, radius } from "../styled/theme.js";
 import { WINDOWS } from "../windows.config.js";
-import { LIQUID_GLASS_LIMITS } from "../../../src/index.js";
-import { PRESETS, DRAG_DISTORTION_PRESETS } from "../../../src/core/constants.js";
+import { LIQUID_GLASS_LIMITS, PRESETS, DRAG_DISTORTION_PRESETS } from "@dpawlikowski/liquid-glass";
 import { matchPreset } from "../utils/presetMath.js";
 
 // <input> chokes on an unknown `default` prop — strip it, keep min/max/step.

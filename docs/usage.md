@@ -21,7 +21,7 @@ import {
   updateLiquidGlassFilter,
   setLiquidGlassMotion,
   filterDefaults,
-} from "liquid-glass";
+} from "@dpawlikowski/liquid-glass";
 
 // Use filterDefaults instead of hardcoding values like 18 or 0.008.
 injectLiquidGlassFilter({ scale: filterDefaults.scale });
@@ -33,8 +33,8 @@ setLiquidGlassMotion("liquid-glass-filter", false);
 ## React
 
 ```jsx
-import "liquid-glass/css";
-import { LiquidGlass } from "liquid-glass/react";
+import "@dpawlikowski/liquid-glass/css";
+import { LiquidGlass } from "@dpawlikowski/liquid-glass/react";
 
 <LiquidGlass intensity="vivid" style={{ "--lg-radius": "28px" }}>
   Glass content

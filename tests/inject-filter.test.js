@@ -12,7 +12,7 @@ import {
   SCALE_MIN,
   SCALE_MAX,
   FILTER_DEFAULTS,
-} from "../src/core/constants.js";
+} from "../dist/core/constants.js";
 
 function setupDOM() {
   const win = new Window({ url: "http://localhost/" });
@@ -26,7 +26,7 @@ function setupDOM() {
 // Each describe block gets a fresh DOM + fresh module import so that the
 // global `document` seen by inject-filter.js is the one set up in beforeEach.
 async function loadModule() {
-  return import(`../src/core/inject-filter.js?t=${Date.now()}`);
+  return import(`../dist/core/inject-filter.js?t=${Date.now()}`);
 }
 
 describe("injectLiquidGlassFilter", () => {
