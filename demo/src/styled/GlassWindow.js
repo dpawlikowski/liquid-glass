@@ -91,7 +91,13 @@ export const GlassWindow = styled.div.attrs(({ $floatDelay = "0s", $enterDelay =
     opacity: 0;
     pointer-events: none;
     transform: scale(0.88);
-    animation-play-state: paused, paused;
+    /* Drop the animations entirely rather than pausing them. kfWindowEnter
+       runs with "both" fill, so a paused-but-filled animation keeps owning the
+       opacity property and holds its end frame (opacity: 1) — which silently
+       overrode the opacity: 0 above and left toggled-off windows fully
+       visible. animation: none hands opacity back to this rule so the window
+       actually disappears. */
+    animation: none;
   }
 
   &.no-float {
